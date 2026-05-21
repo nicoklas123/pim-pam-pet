@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pim Pam Pet - Luxe Goud</title>
+    <style>
+        /* MINIMALISTISCHE LUXE GOUD LAY-OUT */
+        * { box-sizing: border-box; transition: all 0.25s ease; }
+        body { 
+            margin: 0; 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; 
+            overflow-x: hidden;
+            background: #1c1c1c; 
+            color: #e5a93b;
+        }
+        
+        .container { 
+            width: 95%; 
+            max-width: 600px; 
+            padding: 2.5rem; 
+            text-align: center; 
+            border-radius: 24px; 
+            background: #2d2d2d;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        /* BOVENSTE SECTIE: RAD */
+        .wheel-area {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 35px;
+        }
+
+        .wheel-container {
+            position: relative;
+            width: 260px;
+            height: 260px;
+        }
+
+        .wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #e5a93b;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: rgba(0,0,0,0.2);
+            transition: transform 3s cubic-bezier(0.15, 0, 0.15, 1);
+        }
+
+        #letter-box { 
+            font-size: 8rem;
+            font-weight: 900; 
+            position: absolute;
+            color: #e5a93b;
+        }
+
+        /* RONDE COMPACTE DRAAIKNOP */
+        .spin-trigger {
+            width: 65px;
+            height: 65px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 1.6rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.3);
+            flex-shrink: 0;
+            background: #e5a93b; 
+            color: #1c1c1c;
+        }
+        .spin-trigger:disabled { opacity: 0.15; cursor: not-allowed; transform: none !important; }
+        .spin-trigger:not(:disabled):hover { transform: scale(1.1); box-shadow: 0 6px 20px rgba(229,169,59,0.4); }
+
+        /* INTERACTIEF OPDRACHTVELD */
+        .instruction-card {
+            padding: 25px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            min-height: 90px;
+            position: relative;
+            user-select: none;
+            background: #222222;
+            cursor: pointer;
+            border: 1px solid rgba(229,169,59,0.1);
+            margin-bottom: 25px;
+        }
+        .instruction-card:hover { background: #262626; border-color: rgba(229,169,59,0.3); }
+        .instruction-card:active { transform: scale(0.99); }
+
+        #question-box {
+            font-size: 1.9rem;
+            font-weight: 700;
+            line-height: 1.3;
+            margin: 0;
+        }
+
+        /* INLINE LUIDSPREKER */
+        .icon-btn {
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            font-size: 1.2rem;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            background: #3d3d3d; 
+            color: #e5a93b;
+        }
+        .icon-btn:hover { transform: scale(1.1); background: #4a4a4a; }
+
+        /* NAAMSVERMELDING */
+        .footer-credits {
+            font-size: 0.85rem;
+            opacity: 0.6;
+            letter-spacing: 0.5px;
+            color: #e5a93b;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div id="game">
+        
+        <!-- BOVENAAN: RAD + COMPACTE DRAAIKNOP -->
+        <div class="wheel-area">
+            <div class="wheel-container">
+                <div id="wheel" class="wheel">
+                    <div id="letter-box">?</div>
+                </div>
+            </div>
+            <button id="spin-btn" class="spin-trigger" onclick="spin()" title="Draai rad" disabled>▶</button>
+        </div>
+
+        <!-- DAARONDER: HET KLIKBARE OPDRACHTVELD -->
+        <div class="instruction-card" onclick="handleCardClick(event)">
+            <p id="question-box">Klik hier om te starten</p>
+            <button id="speak-btn" class="icon-btn" onclick="speakQuestion(event)" title="Voorlezen" style="display:none;">🔊</button>
+        </div>
+
+        <!-- ONDERAAN: LICENTIE EN NAAM -->
+        <div class="footer-credits">
+            CC BY-NC-SA 4.0 NicoKlas
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const questions = ["Een dier", "Een fruitsoort", "Een groente", "Een beroep", "Een land", "Een stad of gemeente", "Een kleur", "Een jongensnaam", "Een meisjesnaam", "Iets in de klas", "Iets wat je eet", "Iets wat je drinkt", "Iets in de keuken", "Iets in de badkamer", "Iets in de slaapkamer", "Iets dat je meeneemt naar school", "Iets dat je aandoet", "Iets voor buiten", "Iets dat veel lawaai maakt", "Iets dat kan vliegen", "Een huisdier", "Een dier in de zee", "Een dier in de jungle", "Een dier met vleugels", "Een dier met vier poten", "Een insect", "Een vis", "Een dier dat groot is", "Een dier dat klein is", "Iets dat groeit", "Een schoolvak", "Iets om mee te schrijven", "Iets in je boekentas", "Iets op de speelplaats", "Een leerkrachtentaak", "Iets dat je leert op school", "Een boek", "Iets dat je tekent", "Een woord met 3 letters", "Een moeilijk woord", "Iets zoets", "Iets zout", "Een snack", "Iets dat warm is", "Iets dat koud is", "Een drankje", "Iets dat je op brood doet", "Een dessert", "Iets dat je kookt", "Iets dat je bakt", "Een sport", "Iets wat je speelt", "Een spel", "Iets dat je verzamelt", "Iets creatiefs", "Een hobby", "Iets dat je buiten doet", "Iets dat je binnen doet", "Iets met een bal", "Iets met muziek", "Een kledingstuk", "Iets dat je op je hoofd draagt", "Iets aan je voeten", "Iets voor in de winter", "Iets voor in de zomer", "Een lichaamsdeel", "Iets dat je ziet", "Iets dat je hoort", "Iets dat je ruikt", "Iets dat je proeft", "Een vervoermiddel", "Iets op de weg", "Iets in de lucht", "Iets op het water", "Een gebouw", "Een winkel", "Iets in de stad", "Iets op het platteland", "Een plaats waar je speelt", "Een plaats waar je leert", "Een sprookjesfiguur", "Een superheld", "Iets magisch", "Iets dat niet echt bestaat", "Iets grappigs", "Iets dat je bang maakt", "Iets dat je gelukkig maakt", "Een feest", "Iets dat glinstert", "Iets dat je wenst", "Iets rond", "Iets vierkant", "Iets groot", "Iets klein", "Iets zwaar", "Iets licht", "Iets snel", "Iets traag", "Iets zacht", "Iets hard", "Deel van het huis", "Iets dat prikt"];
+    const alpha = "ABCDEFGHIJKLMNOPRSTVWZ";
+
+    let currentRotation = 0, isSpinning = false, activeQuestion = "", chosenLetter = "";
+
+    function handleCardClick(event) {
+        if (event.target.closest('#speak-btn')) return;
+        nextQuestion();
+    }
+
+    function nextQuestion() {
+        if (isSpinning) return;
+        window.speechSynthesis.cancel(); 
+
+        document.getElementById('letter-box').innerText = "?";
+
+        activeQuestion = questions[Math.floor(Math.random() * questions.length)];
+        document.getElementById('question-box').innerText = activeQuestion;
+        
+        document.getElementById('speak-btn').style.display = 'inline-flex';
+        document.getElementById('spin-btn').disabled = false;
+    }
+
+    function spin() {
+        if (isSpinning) return;
+        isSpinning = true;
+        window.speechSynthesis.cancel();
+        
+        const wheel = document.getElementById('wheel');
+        const letterBox = document.getElementById('letter-box');
+
+        const addedRotation = 1440 + Math.floor(Math.random() * 360);
+        currentRotation += addedRotation;
+        
+        wheel.style.transform = `rotate(${currentRotation}deg)`;
+        letterBox.style.transition = "none";
+
+        let flashInterval = setInterval(() => {
+            letterBox.innerText = alpha[Math.floor(Math.random() * alpha.length)];
+            const jitter = (Math.random() - 0.5) * 12;
+            letterBox.style.transform = `rotate(${-currentRotation + jitter}deg)`;
+        }, 80);
+
+        setTimeout(() => {
+            clearInterval(flashInterval);
+            isSpinning = false;
+            
+            letterBox.style.transition = "transform 0.4s ease-out";
+            letterBox.style.transform = `rotate(${-currentRotation}deg)`;
+            
+            chosenLetter = alpha[Math.floor(Math.random() * alpha.length)];
+            letterBox.innerText = chosenLetter;
+        }, 3000);
+    }
+
+    function speakQuestion(event) {
+        if (event) event.stopPropagation();
+        if (isSpinning || !activeQuestion) return;
+        window.speechSynthesis.cancel(); 
+        const utterance = new SpeechSynthesisUtterance(activeQuestion);
+        utterance.lang = 'nl-NL';
+        utterance.rate = 0.9;
+        window.speechSynthesis.speak(utterance);
+    }
+</script>
+</body>
+</html>
